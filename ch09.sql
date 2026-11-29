@@ -1,3 +1,7 @@
+SET SERVEROUTPUT ON
+
+DROP TABLE ch10_departments;
+
 CREATE TABLE ch10_departments
 AS
 SELECT department_id, department_name
@@ -27,12 +31,7 @@ BEGIN
 END;
 /
 
-
 EXEC ch10_iud_dep_proc (10, '총무기획부', 'I');
-
-
-
-SET SERVEROUTPUT ON
 
 CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
                     p_department_id    ch10_departments.department_id%TYPE,
@@ -62,10 +61,6 @@ END;
 /
 
 EXEC ch10_iud_dep_proc (10, '총무기획부', 'I');
-
-
-
-SET SERVEROUTPUT ON
 
 CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
                     p_department_id    ch10_departments.department_id%TYPE,
@@ -109,10 +104,6 @@ END;
 /
 
 EXEC ch10_iud_dep_proc (10, '', 'D');
-
-
-
-SET SERVEROUTPUT ON
 
 CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
                     p_department_id    ch10_departments.department_id%TYPE,
@@ -159,10 +150,6 @@ END;
 /
 
 EXEC ch10_iud_dep_proc (10, '', 'D');
-
-
-
-SET SERVEROUTPUT ON
 
 CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
                     p_department_id    ch10_departments.department_id%TYPE,
