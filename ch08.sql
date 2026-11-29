@@ -1,67 +1,204 @@
+CREATE TABLE ch10_departments
+AS
+SELECT department_id, department_name
+  FROM departments;
+
+ALTER TABLE ch10_departments ADD CONSTRAINTS pk_ch10_departments PRIMARY KEY (department_id);
+
+CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
+                    p_department_id    ch10_departments.department_id%TYPE,
+                    p_department_name  ch10_departments.department_name%TYPE,
+                    p_flag             VARCHAR2 )
+IS
+BEGIN
+    IF p_flag = 'I' THEN
+       INSERT INTO ch10_departments
+              VALUES ( p_department_id, p_department_name);
+    ELSIF p_flag = 'U' THEN
+       UPDATE ch10_departments
+          SET department_name = p_department_name
+        WHERE department_id   = p_department_id;
+    ELSIF p_flag = 'D' THEN
+       DELETE ch10_departments
+        WHERE department_id   = p_department_id;
+    END IF;
+
+    COMMIT;
+END;
+/
+
+
+EXEC ch10_iud_dep_proc (10, '총무기획부', 'I');
+
+
+
 SET SERVEROUTPUT ON
 
+CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
+                    p_department_id    ch10_departments.department_id%TYPE,
+                    p_department_name  ch10_departments.department_name%TYPE,
+                    p_flag             VARCHAR2 )
+IS
 BEGIN
-   DBMS_OUTPUT.PUT_LINE('3 * 1 = ' || 3*1);
-   DBMS_OUTPUT.PUT_LINE('3 * 2 = ' || 3*2);
-   DBMS_OUTPUT.PUT_LINE('3 * 3 = ' || 3*3);
-   DBMS_OUTPUT.PUT_LINE('3 * 4 = ' || 3*4);
-   DBMS_OUTPUT.PUT_LINE('3 * 5 = ' || 3*5);
-   DBMS_OUTPUT.PUT_LINE('3 * 6 = ' || 3*6);
-   DBMS_OUTPUT.PUT_LINE('3 * 7 = ' || 3*7);
-   DBMS_OUTPUT.PUT_LINE('3 * 8 = ' || 3*8);
-   DBMS_OUTPUT.PUT_LINE('3 * 9 = ' || 3*9);
+    IF p_flag = 'I' THEN
+       INSERT INTO ch10_departments
+              VALUES ( p_department_id, p_department_name);
+    ELSIF p_flag = 'U' THEN
+       UPDATE ch10_departments
+          SET department_name = p_department_name
+        WHERE department_id   = p_department_id;
+    ELSIF p_flag = 'D' THEN
+       DELETE ch10_departments
+        WHERE department_id   = p_department_id;
+    END IF;
+
+    COMMIT;
+
+EXCEPTION WHEN OTHERS THEN
+               DBMS_OUTPUT.PUT_LINE(SQLCODE);
+               DBMS_OUTPUT.PUT_LINE(SQLERRM);
+               ROLLBACK;
 END;
 /
 
-
-
-
+EXEC ch10_iud_dep_proc (10, '총무기획부', 'I');
 
 
 
 SET SERVEROUTPUT ON
 
-DECLARE
-   vs_emp_name employees.emp_name%TYPE;
-   vs_email    employees.email%TYPE;
+CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
+                    p_department_id    ch10_departments.department_id%TYPE,
+                    p_department_name  ch10_departments.department_name%TYPE,
+                    p_flag             VARCHAR2 )
+IS
+  vn_cnt         NUMBER := 0;
+  dept_exception EXCEPTION;
 BEGIN
-   SELECT emp_name, email
-     INTO vs_emp_name, vs_email
-     FROM employees
-    WHERE employee_id = 201;
+    IF p_flag = 'I' THEN
+       INSERT INTO ch10_departments
+              VALUES ( p_department_id, p_department_name);
+    ELSIF p_flag = 'U' THEN
+       UPDATE ch10_departments
+          SET department_name = p_department_name
+        WHERE department_id   = p_department_id;
+    ELSIF p_flag = 'D' THEN
+       SELECT COUNT(*)
+         INTO vn_cnt
+         FROM employees
+        WHERE department_id = p_department_id;
 
-   DBMS_OUTPUT.PUT_LINE ( vs_emp_name || ' - ' || vs_email);
+       IF vn_cnt > 0 THEN
+          RAISE dept_exception;
+       END IF;
+
+       DELETE ch10_departments
+        WHERE department_id   = p_department_id;
+    END IF;
+
+    COMMIT;
+
+EXCEPTION WHEN dept_exception THEN
+               DBMS_OUTPUT.PUT_LINE('해당 부서에 할당된 사원이 존재해 삭제할 수 없습니다!');
+               ROLLBACK;
+          WHEN OTHERS THEN
+               DBMS_OUTPUT.PUT_LINE(SQLCODE);
+               DBMS_OUTPUT.PUT_LINE(SQLERRM);
+               ROLLBACK;
 END;
 /
 
+EXEC ch10_iud_dep_proc (10, '', 'D');
 
 
 
+SET SERVEROUTPUT ON
 
-
-
-
-
-
-
-
-
-
-
-DECLARE
-   vn_max_empno employees.employee_id%TYPE;
+CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
+                    p_department_id    ch10_departments.department_id%TYPE,
+                    p_department_name  ch10_departments.department_name%TYPE,
+                    p_flag             VARCHAR2 )
+IS
+  vn_cnt         NUMBER := 0;
+  dept_exception EXCEPTION;
+  PRAGMA EXCEPTION_INIT (dept_exception, -20000 );
 BEGIN
-   SELECT MAX(employee_id)
-     INTO vn_max_empno
-     FROM employees;
+    IF p_flag = 'I' THEN
+       INSERT INTO ch10_departments
+              VALUES ( p_department_id, p_department_name);
+    ELSIF p_flag = 'U' THEN
+       UPDATE ch10_departments
+          SET department_name = p_department_name
+        WHERE department_id   = p_department_id;
+    ELSIF p_flag = 'D' THEN
+       SELECT COUNT(*)
+         INTO vn_cnt
+         FROM employees
+        WHERE department_id = p_department_id;
 
-   INSERT INTO employees ( employee_id, emp_name, email, hire_date, department_id )
-                  VALUES ( vn_max_empno + 1, 'Harrison Ford', 'HARRIS', SYSDATE, 50);
+       IF vn_cnt > 0 THEN
+          RAISE dept_exception;
+       END IF;
 
-   COMMIT;
+       DELETE ch10_departments
+        WHERE department_id   = p_department_id;
+    END IF;
+
+    COMMIT;
+
+EXCEPTION WHEN dept_exception THEN
+               DBMS_OUTPUT.PUT_LINE(SQLCODE);
+               DBMS_OUTPUT.PUT_LINE(SQLERRM);
+               DBMS_OUTPUT.PUT_LINE('해당 부서에 할당된 사원이 존재해 삭제할 수 없습니다!');
+               ROLLBACK;
+          WHEN OTHERS THEN
+               DBMS_OUTPUT.PUT_LINE(SQLCODE);
+               DBMS_OUTPUT.PUT_LINE(SQLERRM);
+               ROLLBACK;
 END;
 /
 
-SELECT employee_id, emp_name, email, hire_date, department_id
-  FROM employees
- WHERE emp_name = 'Harrison Ford';
+EXEC ch10_iud_dep_proc (10, '', 'D');
+
+
+
+SET SERVEROUTPUT ON
+
+CREATE OR REPLACE PROCEDURE ch10_iud_dep_proc (
+                    p_department_id    ch10_departments.department_id%TYPE,
+                    p_department_name  ch10_departments.department_name%TYPE,
+                    p_flag             VARCHAR2 )
+IS
+  vn_cnt         NUMBER := 0;
+BEGIN
+    IF p_flag = 'I' THEN
+       INSERT INTO ch10_departments
+              VALUES ( p_department_id, p_department_name);
+    ELSIF p_flag = 'U' THEN
+       UPDATE ch10_departments
+          SET department_name = p_department_name
+        WHERE department_id   = p_department_id;
+    ELSIF p_flag = 'D' THEN
+       SELECT COUNT(*)
+         INTO vn_cnt
+         FROM employees
+        WHERE department_id = p_department_id;
+
+       IF vn_cnt > 0 THEN
+          RAISE_APPLICATION_ERROR (-20000, '해당 부서에 할당된 사원이 존재해 삭제할 수 없습니다!');
+       END IF;
+
+       DELETE ch10_departments
+        WHERE department_id   = p_department_id;
+    END IF;
+
+    COMMIT;
+
+EXCEPTION WHEN OTHERS THEN
+               DBMS_OUTPUT.PUT_LINE(SQLCODE);
+               DBMS_OUTPUT.PUT_LINE(SQLERRM);
+               ROLLBACK;
+END;
+/
+
+EXEC ch10_iud_dep_proc (10, '', 'D');
